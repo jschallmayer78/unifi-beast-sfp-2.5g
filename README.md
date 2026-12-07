@@ -1,12 +1,12 @@
 # UniFi Beast SFP 2.5G (experimental)
 
-**Experimental, device-specific software.** The status and success response formats were observed on one device. The scripts and boot service have not been tested on hardware; only the manual CPSS proof of concept was tested. Read the safety and rollback instructions before use.
+**Experimental, device-specific software.** The status and success response formats were observed on one device. The user reports a successful reboot with the 2.5G link and Internet access restored automatically on one device. The precise boot mechanism and the scripts have not been independently verified on hardware. Read the safety and rollback instructions before use.
 
 ## Evidence and scope
 
 The user reported success on a UniFi Beast UDMEA4C, UniFi OS 6.1.7, kernel `6.6.46-ui-cn10k`: Linux `eth10`, CPSS device 0 port 8, SFP slot 11, VLAN 4086 via `switch0`. The manual `ports/reconfigure/8` request with mode 55, speed 5 and FEC 1 was accepted; CPSS reported LINK_UP and `ethtool` reported 2500 Full. The user confirmed PON and Internet access. The earlier 1G state was 6/2/1. SGMII 3/5 did not link, and native `eth12` was unsuccessful. This package never changes WAN, VLAN, UDAPI, firewall, or original CPSS files. It supports only eth10/port 8; eth11/port 9 was not tested. **Never change CPSS port 10**, the internal 50G uplink.
 
-Throughput above 1 Gbit/s, sustained stability, boot operation and persistence have not been tested. Link rate is not a guarantee of application throughput. No other hardware, OS or firmware is supported. Kernel and model checks intentionally fail closed. The device-tree model must be exactly `UDM-Beast`; the local lagd configuration must report board `ea4c`, CPU port 10, and a unique eth10 CPSS entry with physical port 8 and VLAN 4086. This is a configuration check, not an independent hardware probe; the CPSS device number is not checked. The check cannot independently identify the UniFi OS release; verify 6.1.7 manually before proceeding.
+Throughput above 1 Gbit/s, sustained stability, repeated reboot reliability and firmware-update persistence have not been tested. Link rate is not a guarantee of application throughput. No other hardware, OS or firmware is supported. Kernel and model checks intentionally fail closed. The device-tree model must be exactly `UDM-Beast`; the local lagd configuration must report board `ea4c`, CPU port 10, and a unique eth10 CPSS entry with physical port 8 and VLAN 4086. This is a configuration check, not an independent hardware probe; the CPSS device number is not checked. The check cannot independently identify the UniFi OS release; verify 6.1.7 manually before proceeding.
 
 ## Requirements and safety
 
@@ -38,7 +38,7 @@ Verify CPSS, `ethtool eth10`, PON and Internet connectivity. If already 55/5/1, 
 systemctl enable beast-sfp-2.5g.service
 ```
 
-The oneshot is ordered after `marvell-cpss.service`, `cpss-app.service` and `udapi-server.service`; ordering is not a readiness guarantee. Read-only readiness attempts are bounded. Enabling does not start it immediately. Boot persistence and behaviour after firmware updates are untested; `/data` persistence and the unit under `/etc/systemd/system` are not guaranteed across updates. Recheck compatibility after any update.
+The oneshot is ordered after `marvell-cpss.service`, `cpss-app.service` and `udapi-server.service`; ordering is not a readiness guarantee. Read-only readiness attempts are bounded. Enabling does not start it immediately. The user reported one successful reboot; the boot service logs were not independently verified. Behaviour after firmware updates is untested; `/data` persistence and the unit under `/etc/systemd/system` are not guaranteed across updates. Recheck compatibility after any update.
 
 ## Rollback
 
@@ -54,7 +54,7 @@ If no genuine 1G snapshot exists, the explicit tested starting configuration is 
 /data/unifi-beast-sfp-2.5g/rollback.sh --fallback-1g
 ```
 
-Both commands can interrupt WAN, save the current state before mutation. The fallback changes CPSS only; a manual 1G setting or autodetection in the UniFi UI may also be necessary. Never automatically substitute 1G when the observed state was already tweaked. Disable boot activation separately if rolling back:
+Both commands can interrupt WAN and save the current state before mutation. The fallback changes CPSS only; a manual 1G setting or autodetection in the UniFi UI may also be necessary. Never automatically substitute 1G when the observed state was already tweaked. Disable boot activation separately if rolling back:
 
 ```sh
 systemctl disable beast-sfp-2.5g.service
