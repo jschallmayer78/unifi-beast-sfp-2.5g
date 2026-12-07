@@ -1,0 +1,3 @@
+def enum($pattern): if type == "string" and test($pattern) then capture("\\((?<n>[0-9]+)\\)$").n | tonumber else error("unexpected enum") end;
+if type != "object" or .port != 8 or .cpssDxChPortManagerPortParamsGet != "GT_OK (0)" or .cpssDxChPortManagerStatusGet != "GT_OK (0)" then error("invalid port status") else . end |
+{port, configured: {mode: (.regPort.ifMode | enum("^CPSS_PORT_INTERFACE_MODE_[A-Z0-9_]+_E \\([0-9]+\\)$")), speed: (.regPort.speed | enum("^CPSS_PORT_SPEED_[A-Z0-9_]+_E \\([0-9]+\\)$")), fec: (.regPort.fecType | enum("^CPSS_PORT_FEC_MODE_[A-Z0-9_]+_E \\([0-9]+\\)$"))}, operational: .status}

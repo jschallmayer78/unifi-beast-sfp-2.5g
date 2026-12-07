@@ -1,0 +1,12 @@
+[Unit]
+Description=Experimental UniFi Beast eth10 2.5G CPSS configuration
+After=marvell-cpss.service cpss-app.service udapi-server.service
+
+[Service]
+Type=oneshot
+ExecStart=/data/unifi-beast-sfp-2.5g/force-sfp-2.5g.sh --apply
+TimeoutStartSec=90
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
